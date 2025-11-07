@@ -1,7 +1,7 @@
 import { createContext, use, useState, type FC, type ReactNode } from "react";
 
 export type OverlayTemplate = (props: {
-  children: (exit: (cb: () => void) => void) => ReactNode;
+  children: (exit: (onExit: () => void) => void) => ReactNode;
 }) => ReactNode;
 
 type Cb<T> = (t: T) => void;
@@ -9,12 +9,12 @@ type Close = Cb<void>;
 
 type ActiveModal = ((close: Close) => ReactNode) | undefined;
 
-function noop() {
+function forbidden() {
   throw new Error("useModal must be used inside ModalProvider");
 }
 
 const R = createContext<ActiveModal>(undefined);
-const W = createContext<Cb<ActiveModal>>(noop);
+const W = createContext<Cb<ActiveModal>>(forbidden);
 
 export function ModalProvider({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState<ActiveModal>(undefined);

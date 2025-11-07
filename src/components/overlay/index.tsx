@@ -3,19 +3,19 @@ import "./index.css";
 
 import { useRef, useState } from "react";
 
-const noop = () => {};
+function noop() {}
 
 export const Overlay: OverlayTemplate = ({ children }) => {
   const [exiting, setExiting] = useState(false);
-  const after = useRef(noop);
-  const exit = (cb: () => void) => {
-    after.current = cb;
+  const onExitRef = useRef(noop);
+  const exit = (onExit: () => void) => {
+    onExitRef.current = onExit;
     setExiting(true);
   };
   return (
     <div
       className={exiting ? "fade-out" : "fade-in"}
-      onAnimationEnd={() => after.current()}
+      onAnimationEnd={() => onExitRef.current()}
     >
       <div className="full overlay" />
       <div className="full centered">{children(exit)}</div>

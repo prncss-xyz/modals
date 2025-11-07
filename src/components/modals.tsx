@@ -18,9 +18,9 @@ type Close = Cb<void>;
 
 type ActiveModal = ((close: Close) => ReactNode) | undefined;
 
-const noop = () => {
+function noop() {
   throw new Error("useModal must be used inside ModalProvider");
-};
+}
 
 const R = createContext<ActiveModal>(undefined);
 const W = createContext<Cb<ActiveModal>>(noop);
@@ -47,13 +47,13 @@ export function useModal() {
     Component: FC<Replace<Props, "onResolve", "resolve">>,
     props: Props,
   ) =>
-    write((close) => (
-      <Component
-        {...props}
-        resolve={(result) => {
-          close();
-          props.onResolve(result);
-        }}
-      />
-    ));
+    write((close) => {
+      const p: any = props;
+      p.resolve = (result: any) => {
+        close();
+        props.onResolve(result);
+      };
+      delete p.onResolve;
+      return <Component {...p} />;
+    });
 }

@@ -1,17 +1,8 @@
 import { createContext, use, useState, type FC, type ReactNode } from "react";
 
-export type ModalProps<Props = {}, Result = void> = Props & {
-  resolve: (result: Result) => void;
-};
-
-export type Modal<Props = {}, Result = void> = (
-  props: Props & {
-    resolve: (result: Result) => void;
-  },
-) => ReactNode;
-
-type Replace<O, P extends keyof O, Q extends PropertyKey> = Omit<O, P> &
-  Record<Q, O[P]>;
+export type OverlayTemplate = (props: {
+  children: (exit: (cb: () => void) => void) => ReactNode;
+}) => ReactNode;
 
 type Cb<T> = (t: T) => void;
 type Close = Cb<void>;
@@ -41,19 +32,31 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useModal() {
-  const write = use(W);
-  return <Props extends { onResolve: Cb<unknown> }>(
-    Component: FC<Replace<Props, "onResolve", "resolve">>,
-    props: Props,
-  ) =>
-    write((close) => {
-      const p: any = props;
-      p.resolve = (result: any) => {
-        close();
-        props.onResolve(result);
-      };
-      delete p.onResolve;
-      return <Component {...p} />;
-    });
+export function createModal(Overlay: OverlayTemplate) {
+  return function create<Props extends {}, Result = void>(
+    Component: FC<Props & { resolve: (result: Result) => void }>,
+  ) {
+    return function useModal() {
+      const write = use(W);
+      return (props: Props & { onResolve: (result: Result) => void }) =>
+        write((close) => {
+          const { onResolve, ...rest } = props;
+          return (
+            <Overlay>
+              {(exit) => (
+                <Component
+                  {...(rest as any)}
+                  resolve={(result: Result) => {
+                    exit(() => {
+                      close();
+                      onResolve(result);
+                    });
+                  }}
+                />
+              )}
+            </Overlay>
+          );
+        });
+    };
+  };
 }

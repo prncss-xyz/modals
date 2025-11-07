@@ -24,3 +24,23 @@
   animation: fadeOut 0.5s;
   opacity: 0;
 }
+
+.overlay {
+  opacity: 0.8;
+  background-color: black;
+}
+
+.full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.centered {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}

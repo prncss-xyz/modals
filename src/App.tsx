@@ -1,37 +1,32 @@
+import "./App.css";
 import { Col } from "./components/layout/Col";
-import { ModalProvider, useModal, type ModalProps } from "./components/modals";
-import { Overlay } from "./components/overlay";
+import { ModalProvider } from "./components/modals";
+import { createOverlay } from "./components/overlay";
 
-function Sample({ i, resolve }: ModalProps<{ i: number }, { type: "close" }>) {
-  const modal = useModal();
-  return (
-    <Overlay>
-      {(exit) => (
-        <div
-          style={{
-            width: "500px",
-            padding: "10px",
-            backgroundColor: "black",
-          }}
-        >
-          <p>{i}</p>
-          <button
-            onClick={() => modal(Sample, { i: i + 1, onResolve: console.log })}
-          >
-            {i + 1}
-          </button>
-          <button onClick={() => exit(() => resolve({ type: "close" }))}>
-            close
-          </button>
-        </div>
-      )}
-    </Overlay>
-  );
-}
+const useSample = createOverlay<{ i: number }, { type: "close" }>(
+  ({ i, resolve }) => {
+    const sample = useSample();
+    return (
+      <div
+        style={{
+          width: "500px",
+          padding: "10px",
+          backgroundColor: "black",
+        }}
+      >
+        <p>{i}</p>
+        <button onClick={() => sample({ i: i + 1, onResolve: console.log })}>
+          {i + 1}
+        </button>
+        <button onClick={() => resolve({ type: "close" })}>close</button>
+      </div>
+    );
+  },
+);
 
 function Main() {
   console.log("render");
-  const modal = useModal();
+  const sample = useSample();
   return (
     <Col>
       <p>asjdfklsfd jklasd;f kjl;sadf</p>
@@ -39,7 +34,7 @@ function Main() {
       <p>asjdfklsfd jklasd;f kjl;sadf</p>
       <p>asjdfklsfd jklasd;f kjl;sadf</p>
       <p>asjdfklsfd jklasd;f kjl;sadf</p>
-      <button onClick={() => modal(Sample, { i: 0, onResolve: console.log })}>
+      <button onClick={() => sample({ i: 0, onResolve: console.log })}>
         0
       </button>
     </Col>

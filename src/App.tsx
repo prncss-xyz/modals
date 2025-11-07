@@ -1,4 +1,3 @@
-import "./App.css";
 import { Col } from "./components/layout/Col";
 import { ModalProvider, useModal, type ModalProps } from "./components/modals";
 import { Overlay } from "./components/overlay";
@@ -7,21 +6,25 @@ function Sample({ i, resolve }: ModalProps<{ i: number }, { type: "close" }>) {
   const modal = useModal();
   return (
     <Overlay>
-      <div
-        style={{
-          width: "500px",
-          padding: "10px",
-          backgroundColor: "black",
-        }}
-      >
-        <p>{i}</p>
-        <button
-          onClick={() => modal(Sample, { i: i + 1, onResolve: console.log })}
+      {(exit) => (
+        <div
+          style={{
+            width: "500px",
+            padding: "10px",
+            backgroundColor: "black",
+          }}
         >
-          {i + 1}
-        </button>
-        <button onClick={() => resolve({ type: "close" })}>close</button>
-      </div>
+          <p>{i}</p>
+          <button
+            onClick={() => modal(Sample, { i: i + 1, onResolve: console.log })}
+          >
+            {i + 1}
+          </button>
+          <button onClick={() => exit(() => resolve({ type: "close" }))}>
+            close
+          </button>
+        </div>
+      )}
     </Overlay>
   );
 }

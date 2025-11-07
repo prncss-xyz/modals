@@ -1,10 +1,28 @@
-import { type ReactNode } from "react";
+import "./index.css";
 
-export function Overlay({ children }: { children: ReactNode }) {
+import { useRef, useState, type ReactNode } from "react";
+
+const noop = () => {};
+
+export function Overlay({
+  children,
+}: {
+  children: (exit: (cb: () => void) => void) => ReactNode;
+}) {
+  const [exiting, setExiting] = useState(false);
+  const after = useRef(noop);
+  const exit = (cb: () => void) => {
+    after.current = cb;
+    setExiting(true);
+  };
   return (
-    <>
+    <div
+      className={exiting ? "fade-out" : "fade-in"}
+      onAnimationEnd={() => after.current()}
+    >
       <div
         style={{
+          opacity: 0.8,
           position: "absolute",
           top: 0,
           left: 0,
@@ -15,7 +33,6 @@ export function Overlay({ children }: { children: ReactNode }) {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
-          opacity: "80%",
         }}
       />
       <div
@@ -31,8 +48,8 @@ export function Overlay({ children }: { children: ReactNode }) {
           justifyContent: "center",
         }}
       >
-        {children}
+        {children(exit)}
       </div>
-    </>
+    </div>
   );
 }
